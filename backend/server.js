@@ -1,12 +1,9 @@
-import Express from 'express';
-const app = Express()
+import app from './app/app.js';
+import { connect } from './app/config/mongoose.js';
 
-app.get('/', (req, res) => {
-    res.send('Hello World')
-})
-
-const port = process.env.PORT || 3000
+const port = process.env.PORT || 3000;
 
 app.listen(port, () => {
-    console.log("Server is running");
-})
+  console.log('Server is running');
+  connect();
+});
