@@ -29,14 +29,6 @@ const userSchema = new mongoose.Schema(
           "Password must be at least 8 characters long and include a letter, a number, and a special character",
       },
     },
-    username: {
-      type: String,
-      required: true,
-      unique: true,
-      minlength: 3,
-      maxlength: 30,
-      trim: true,
-    },
     firstName: {
       type: String,
       maxlength: 50,
