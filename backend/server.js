@@ -1,9 +1,11 @@
-import app from './app/app.js';
-import { connect } from './app/config/mongoose.js';
+import app from "./app/app.js";
+import { connect } from "./app/config/mongoose.js";
+import config from "./app/config/env.js";
+import Logger from "./app/utils/logger.js";
 
-const port = process.env.PORT || 3000;
+const port = config.server.port;
 
 app.listen(port, () => {
-  console.log('Server is running');
+  Logger.info(`Server is running on port ${port}`);
   connect();
 });

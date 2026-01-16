@@ -1,7 +1,9 @@
-import jwt from 'jsonwebtoken';
+import jwt from "jsonwebtoken";
+import config from "../config/env.js";
+import Logger from "../utils/logger.js";
 
 export function verifyAccessToken(token) {
-  const verifiedToken = jwt.verify(token, process.env.ACCESS_TOKEN_SECRET);
+  const verifiedToken = jwt.verify(token, config.jwt.accessTokenSecret);
   return verifiedToken;
 }
 
@@ -13,9 +15,9 @@ export function authMiddleware(req, res, next) {
 
     return next();
   } catch (error) {
-    console.log('Auth middleware error: ', error);
+    Logger.error("Auth middleware error:", error);
     return res.status(401).json({
-      message: 'User not authorized',
+      message: "User not authorized",
     });
   }
 }

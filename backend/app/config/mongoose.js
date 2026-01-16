@@ -1,14 +1,14 @@
-import mongoose from 'mongoose';
+import mongoose from "mongoose";
+import config from "./env.js";
+import Logger from "../utils/logger.js";
 
-const databaseURI = process.env.DATABASE_PATH;
-
-export function connect(dbURI = databaseURI) {
+export function connect(dbURI = config.database.path) {
   mongoose
     .connect(dbURI)
     .then(() => {
-      console.log('Mongoose has connected');
+      Logger.info("Mongoose has connected");
     })
-    .catch(error => {
-      console.log('ERROR: Mongoose did not connect', error);
+    .catch((error) => {
+      Logger.error("ERROR: Mongoose did not connect", error);
     });
 }

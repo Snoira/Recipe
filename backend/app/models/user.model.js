@@ -1,5 +1,5 @@
-import mongoose from 'mongoose';
-import bcrypt from 'bcrypt';
+import mongoose from "mongoose";
+import bcrypt from "bcrypt";
 
 const userSchema = new mongoose.Schema(
   {
@@ -22,11 +22,11 @@ const userSchema = new mongoose.Schema(
       validate: {
         validator(value) {
           return /^(?=.*[A-Za-z])(?=.*\d)(?=.*[@$!%*#?&])[A-Za-z\d@$!%*#?&]{8,}$/.test(
-            value
+            value,
           );
         },
         message:
-          'Password must be at least 8 characters long and include a letter, a number, and a special character',
+          "Password must be at least 8 characters long and include a letter, a number, and a special character",
       },
     },
     username: {
@@ -41,36 +41,35 @@ const userSchema = new mongoose.Schema(
       type: String,
       maxlength: 50,
       trim: true,
-      default: null,
+      default: undefined,
     },
     lastName: {
       type: String,
       maxlength: 50,
       trim: true,
-      default: null,
+      default: undefined,
     },
     role: {
       type: String,
-      enum: ['user', 'admin'],
-      default: 'user',
+      enum: ["user", "admin"],
+      default: "user",
     },
   },
   {
     timestamps: true,
     toJSON: { virtuals: true },
     toObject: { virtuals: true },
-  }
+  },
 );
 
-userSchema.virtual('fullName').get(function () {
+userSchema.virtual("fullName").get(function () {
   return `${this.firstName} ${this.lastName}`;
 });
 
-userSchema.pre('save', async function (next) {
-  const user = this;
+userSchema.pre("save", async function (next) {
   try {
-    if (user.isModified('password') || user.isNew) {
-      user.password = await bcrypt.hash(user.password, 10);
+    if (this.isModified("password") || this.isNew) {
+      this.password = await bcrypt.hash(this.password, 10);
     }
     next();
   } catch (error) {
@@ -78,5 +77,5 @@ userSchema.pre('save', async function (next) {
   }
 });
 
-const User = mongoose.model('User', userSchema);
+const User = mongoose.model("User", userSchema);
 export default User;
