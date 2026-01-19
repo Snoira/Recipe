@@ -1,9 +1,14 @@
 import { ZodError, prettifyError } from "zod";
-import { Types } from "mongoose";
+import { isValidObjectId } from "mongoose";
 
 import Recipe from "../models/recipe.model.js";
 import Logger from "../utils/logger.js";
 import { recipeSchema } from "../lib/zod/recipe.schema.js";
+
+// TODO:
+// centraliserad error hantering? middleware?
+// vidare normalisering av data,  t.ex amount+enhet(volym,vikt i ml,g) och liknande.
+// bryta ut funktioner
 
 const capitalizeFirstLetter = (string) => {
   const firstLetter = string.charAt(0).toUpperCase();
@@ -21,13 +26,26 @@ const formatValues = (values) => {
       ingredient.subGroup = ingredient.subGroup.toLowerCase();
     }
   }
-  //todo: vidare normalisering av data, t.ex amount+enhet (volym,vikt i ml,g) och liknande.
 
   return values;
 };
 
 const isAuthor = (recipe, userId) => {
   return recipe.author.toString() === userId;
+};
+
+const findAuthorizedRecipe = async (recipeId, userId) => {
+  if (!isValidObjectId(recipeId)) {
+    throw new Error("Invalid recipe ID");
+  }
+  const recipe = await Recipe.findById(recipeId);
+  if (!recipe) {
+    throw new Error("Recipe not found");
+  }
+  if (!isAuthor(recipe, userId)) {
+    throw new Error("Unauthorized");
+  }
+  return recipe;
 };
 
 export async function createRecipe(req, res) {
@@ -44,9 +62,11 @@ export async function createRecipe(req, res) {
     const formattedRecipe = formatValues(recipeInputs);
 
     const newRecipe = await Recipe.create({ ...formattedRecipe, author });
-    if (newRecipe) {
-      return res.status(201).json(newRecipe);
+    if (!newRecipe) {
+      return res.status(500).json({ message: "Failed to create recipe" });
     }
+
+    return res.status(201).json(newRecipe);
   } catch (error) {
     if (error instanceof ZodError) {
       const prettyError = prettifyError(error);
@@ -65,7 +85,10 @@ export async function getRecipes(req, res) {
     const { author, category } = req.query;
 
     if (author) {
-      query.author = Types.ObjectId(author);
+      if (!isValidObjectId(author)) {
+        return res.status(400).json({ message: "Invalid author ID" });
+      }
+      query.author = author;
     }
     if (category) {
       query.category = category;
@@ -87,16 +110,23 @@ export async function getRecipeById(req, res) {
   Logger.info("-----Fetching recipe by ID:", recipeId);
 
   try {
-    if (!recipeId) return res.status(400).json({ error: "Missing recipe ID" });
+    if (!recipeId || !isValidObjectId(recipeId)) {
+      return res.status(400).json({ message: "Invalid recipe ID" });
+    }
 
     const recipe = await Recipe.findById(recipeId).populate(
       "author",
       "firstName lastName",
     );
+
+    if (!recipe) {
+      return res.status(404).json({ message: "Recipe not found" });
+    }
+
     return res.status(200).json(recipe);
   } catch (error) {
     Logger.error("Error in getRecipeById:", error);
-    return res.status(500).json({ error: error.message });
+    return res.status(500).json({ message: error.message });
   }
 }
 
@@ -106,29 +136,27 @@ export async function editRecipe(req, res) {
   Logger.info("Editing recipe with ID:", recipeId, "by user:", userId);
 
   try {
-    const recipe = await Recipe.findById(recipeId);
-    if (!recipe) {
-      return res.status(404).json({ message: "Recipe not found" });
-    }
-    if (!isAuthor(recipe, userId)) {
-      return res
-        .status(403)
-        .json({ message: "You are not authorized to edit this recipe" });
-    }
-
+    const recipe = await findAuthorizedRecipe(recipeId, userId);
     const recipeInputs = recipeSchema.parse(req.body);
     const formattedRecipe = formatValues(recipeInputs);
 
     const updatedRecipe = await Recipe.findByIdAndUpdate(
-      recipeId,
+      recipe._id,
       formattedRecipe,
       { new: true },
     );
 
-    if (updatedRecipe) {
-      return res.status(200).json(updatedRecipe);
-    }
+    return res.status(200).json(updatedRecipe);
   } catch (error) {
+    if (error.message === "Invalid recipe ID") {
+      return res.status(400).json({ message: error.message });
+    }
+    if (error.message === "Recipe not found") {
+      return res.status(404).json({ message: error.message });
+    }
+    if (error.message === "Unauthorized") {
+      return res.status(403).json({ message: error.message });
+    }
     if (error instanceof ZodError) {
       const prettyError = prettifyError(error);
       Logger.error("Validation error in editRecipe: \n", prettyError);
@@ -146,19 +174,20 @@ export async function deleteRecipe(req, res) {
   Logger.info("Deleting recipe with ID:", recipeId, "by user:", userId);
 
   try {
-    const recipe = await Recipe.findById(recipeId);
-    if (!recipe) {
-      return res.status(404).json({ message: "Recipe not found" });
-    }
-    if (!isAuthor(recipe, userId)) {
-      return res
-        .status(403)
-        .json({ message: "You are not authorized to delete this recipe" });
-    }
+    const recipe = await findAuthorizedRecipe(recipeId, userId);
 
-    await Recipe.findByIdAndDelete(recipeId);
-    return res.status(200).json({ message: "Recipe deleted successfully" });
+    await Recipe.findByIdAndDelete(recipe._id);
+    return res.status(204).end();
   } catch (error) {
+    if (error.message === "Invalid recipe ID") {
+      return res.status(400).json({ message: error.message });
+    }
+    if (error.message === "Recipe not found") {
+      return res.status(404).json({ message: error.message });
+    }
+    if (error.message === "Unauthorized") {
+      return res.status(403).json({ message: error.message });
+    }
     Logger.error("Error in deleteRecipe:", error);
     return res.status(500).json({ message: error.message });
   }
