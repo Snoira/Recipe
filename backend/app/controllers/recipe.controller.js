@@ -4,11 +4,11 @@ import { isValidObjectId } from "mongoose";
 import Recipe from "../models/recipe.model.js";
 import Logger from "../utils/logger.js";
 import { recipeSchema } from "../lib/zod/recipe.schema.js";
+import { findAuthorizedRecipe } from "../utils/database.js";
 
 // TODO:
 // centraliserad error hantering? middleware?
 // vidare normalisering av data,  t.ex amount+enhet(volym,vikt i ml,g) och liknande.
-// bryta ut funktioner
 
 const capitalizeFirstLetter = (string) => {
   const firstLetter = string.charAt(0).toUpperCase();
@@ -30,32 +30,11 @@ const formatValues = (values) => {
   return values;
 };
 
-const isAuthor = (recipe, userId) => {
-  return recipe.author.toString() === userId;
-};
-
-const findAuthorizedRecipe = async (recipeId, userId) => {
-  if (!isValidObjectId(recipeId)) {
-    throw new Error("Invalid recipe ID");
-  }
-  const recipe = await Recipe.findById(recipeId);
-  if (!recipe) {
-    throw new Error("Recipe not found");
-  }
-  if (!isAuthor(recipe, userId)) {
-    throw new Error("Unauthorized");
-  }
-  return recipe;
-};
-
 export async function createRecipe(req, res) {
   const author = req.userId;
   try {
     if (!author) {
       return res.status(400).json({ message: "Missing author" });
-    }
-    if (!req.body) {
-      return res.status(400).json({ message: "Missing recipe data" });
     }
 
     const recipeInputs = recipeSchema.parse(req.body);

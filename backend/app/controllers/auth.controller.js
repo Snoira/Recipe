@@ -1,37 +1,9 @@
 import bcrypt from "bcrypt";
 import User from "../models/user.model.js";
-import jwt from "jsonwebtoken";
-import config from "../config/env.js";
 import Logger from "../utils/logger.js";
 import { MongooseError } from "mongoose";
-
-function generateTokens(user) {
-  const accessToken = jwt.sign({ id: user._id }, config.jwt.accessTokenSecret, {
-    expiresIn: config.jwt.expiresIn,
-  });
-  const refreshToken = jwt.sign(
-    { id: user._id },
-    config.jwt.refreshTokenSecret,
-    { expiresIn: config.jwt.refreshExpiresIn },
-  );
-  return {
-    accessToken,
-    refreshToken,
-  };
-}
-
-const accessTokenProperties = {
-  httpOnly: true,
-  maxAge: 15 * 60 * 1000, // 15 minutes,
-  secure: config.server.nodeEnv === "production",
-  sameSite: "Strict",
-};
-const refreshTokenProperties = {
-  httpOnly: true,
-  maxAge: 7 * 24 * 60 * 60 * 1000, // 7 days,
-  secure: config.server.nodeEnv === "production",
-  sameSite: "Strict",
-};
+import { generateTokens } from "../utils/token.js";
+import { accessTokenProperties, refreshTokenProperties } from "../lib/token.js";
 
 export async function login(req, res) {
   const { email, password } = req.body;
@@ -47,7 +19,6 @@ export async function login(req, res) {
     const safeUser = {
       _id: user._id,
       email: user.email,
-      username: user.username,
     };
 
     res.cookie("accessToken", tokens.accessToken, accessTokenProperties);
