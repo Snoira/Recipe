@@ -61,19 +61,21 @@ export async function createRecipe(req, res) {
 export async function getRecipes(req, res) {
   try {
     const query = {};
-    const { author, category } = req.query;
+    const q = req.query;
 
-    if (author) {
-      if (!isValidObjectId(author)) {
+    if (q.author) {
+      if (!isValidObjectId(q.author)) {
         return res.status(400).json({ message: "Invalid author ID" });
       }
-      query.author = author;
+      query.author = q.author;
     }
-    if (category) {
-      query.category = category;
+    if (q.category) {
+      query.categories = q.category;
     }
+    Logger.info("Constructed query:", query);
 
-    const recipes = await Recipe.find({ ...query })
+    // eslint-disable-next-line unicorn/no-array-callback-reference
+    const recipes = await Recipe.find(query)
       // eslint-disable-next-line unicorn/no-array-sort
       .sort({ createdAt: -1 });
 

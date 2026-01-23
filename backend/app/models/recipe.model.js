@@ -2,6 +2,7 @@ import mongoose from "mongoose";
 
 const { Schema } = mongoose;
 
+// remember to update ENUM_UNIT in frontend/src/types/recipe.types.ts as well
 export const ENUM_UNIT = [
   "l",
   "dl",
