@@ -1,10 +1,10 @@
-import axios from 'axios';
+import axios from "axios";
 
 export const api = axios.create({
-  baseURL: import.meta.env.API_URL || 'http://localhost:8080/api',
+  baseURL: import.meta.env.API_URL || "http://localhost:8080/api",
   withCredentials: true,
   headers: {
-    'Content-Type': 'application/json',
+    "Content-Type": "application/json",
   },
 });
 

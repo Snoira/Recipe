@@ -1,20 +1,21 @@
+import { Routes, Route } from "react-router-dom";
+import "./App.css";
 
-import {Routes, Route} from 'react-router-dom'
-import './App.css'
+import HomePage from "./pages/HomePage.tsx";
+import RecipePage from "./pages/RecipePage.tsx";
 
-import HomePage from './pages/HomePage.tsx'
 
 function App() {
-
   return (
     <>
-     <main>
-       <Routes>
-         <Route path="/" element={<HomePage />} />
-       </Routes>
-     </main>
+      <main>
+        <Routes>
+          <Route path="/" element={<HomePage />} />
+          <Route path="/recipes/:id" element={<RecipePage />} />
+        </Routes>
+      </main>
     </>
-  )
+  );
 }
 
-export default App
+export default App;
