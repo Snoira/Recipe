@@ -5,6 +5,12 @@
   text-align: center;
 }
 
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
 .logo {
   height: 6em;
   padding: 1.5em;
@@ -39,4 +45,105 @@
 
 .read-the-docs {
   color: #888;
+}
+
+.recipe-header {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3rem;
+  margin-bottom: 3rem;
+}
+
+.image-container {
+  flex-shrink: 1;
+  aspect-ratio: 4/5;
+  width: 100%;
+  max-width: 400px;
+  overflow: hidden;
+  margin-right: 2rem;
+   & img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+}
+
+.recipe-info {
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 1.5rem;
+  & h1, &>p, & .recipe-stats {
+    margin-right: 1.5rem;
+  }
+}
+.recipe-stats {
+  display: flex;
+  gap: 1.25rem;
+}
+.recipe-stat {
+  text-align: center;
+}
+.recipe-stat-value {
+  font-size: 1.5rem;
+  font-weight: bold;
+  margin: 0;
+}
+.recipe-stat-label {
+  margin: 0;
+  color: #666;
+}
+.recipe-page {
+  max-width: 1000px;
+  margin: 0 auto;
+}
+
+.recipe-details {
+  display: flex;
+  margin-bottom: 3rem;
+  gap: 3rem;
+}
+
+.instructions,
+.ingredients {
+  text-align: left;
+
+  & ul, & ol {
+    list-style: none;
+    & li {
+      margin-bottom: 0.5rem;
+    }
+  }
+  h2 {
+    margin-bottom: 1rem;
+  }
+}
+
+.ingredients {
+  min-width: 250px;
+}
+
+.instructions ol {
+  padding-left: 2rem;
+  counter-reset: step-counter;
+  & li {
+    counter-increment: step-counter;
+    position: relative;
+    &::before {
+      content: counter(step-counter);
+      position: absolute;
+      display: inline-grid;
+      place-items: center;
+      left: -2rem;
+      font-weight: bold;
+      background-color: #eee;
+      width: 1.5rem;
+      height: 1.5rem;
+      text-align: center;
+      border-radius: 50%;
+      color: black;
+    }
+  }
 }
