@@ -11,21 +11,12 @@
   padding: 0;
 }
 
-.recipe-header {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 3rem;
-  margin-bottom: 3rem;
-}
-
 .image-container {
-  flex-shrink: 1;
   aspect-ratio: 4/5;
   width: 100%;
   max-width: 400px;
+  min-width: 250px;
   overflow: hidden;
-  margin-right: 2rem;
    & img {
     width: 100%;
     height: 100%;
@@ -38,25 +29,29 @@
   display: flex;
   flex-direction: column;
   justify-content: center;
-  gap: 1.5rem;
-  & h1, &>p, & .recipe-stats {
-    margin-right: 1.5rem;
+  gap: 1rem;
+  & h1 {
+    line-height: 1.2;
   }
 }
 .recipe-stats {
   display: flex;
   gap: 1.25rem;
 }
+
 .recipe-stat {
   text-align: center;
 }
 .recipe-stat-value {
   font-size: 1.5rem;
   font-weight: bold;
-  margin: 0;
+}
+.recipe-stat-value {
+  font-size: 1.25rem;
+  font-weight: bold;
 }
 .recipe-stat-label {
-  margin: 0;
+  font-size: 0.875rem;
   color: #666;
 }
 .recipe-page {
@@ -64,11 +59,6 @@
   margin: 0 auto;
 }
 
-.recipe-details {
-  display: flex;
-  margin-bottom: 3rem;
-  gap: 3rem;
-}
 
 .instructions,
 .ingredients {
@@ -76,9 +66,6 @@
 
   & ul, & ol {
     list-style: none;
-    & li {
-      margin-bottom: 0.5rem;
-    }
   }
   h2 {
     margin-bottom: 1rem;
@@ -87,6 +74,9 @@
 
 .ingredients {
   min-width: 250px;
+  & li {
+    margin-bottom: 0.5rem;
+  }
 }
 
 .instructions ol {
@@ -95,6 +85,7 @@
   & li {
     counter-increment: step-counter;
     position: relative;
+    margin-bottom: 1rem;
     &::before {
       content: counter(step-counter);
       position: absolute;
@@ -112,8 +103,42 @@
   }
 }
 
+.section-wrapper {
+    display: flex;
+    flex-direction: column;
+    margin-bottom: 2rem;
+    gap: 2rem;
+}
+.recipe-header {
+  align-items: center;
+}
+
 .recipe-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
   gap: 2rem;
+}
+
+@media (min-width: 768px) {
+  .section-wrapper {
+    flex-direction: row;
+    gap: 3rem;
+    margin-bottom: 3rem;
+  }
+  .recipe-info {
+    gap: 1.5rem;
+    & h1, &>p, & .recipe-stats {
+      margin-right: 1.5rem;
+  }
+  h1 {
+    font-size: 2.5rem;
+  }
+  }
+  .recipe-stat-value {
+  font-size: 1.5rem;
+  font-weight: bold;
+}
+.recipe-stat-label {
+  font-size: 1rem;
+}
 }

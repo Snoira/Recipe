@@ -3,6 +3,15 @@ import { useParams } from "react-router-dom";
 
 import { recipeQueryOptions } from "../queries/recipe.queries.ts";
 
+// TODO:
+// Förbättra loading och error handling
+// I mobilläge- Klicka på bilden för att göra den mindre.
+
+const FALLBACK_IMAGE = {
+  src: "https://cdn.pixabay.com/photo/2021/07/11/03/48/shish-kebab-6402804_1280.png",
+  alt: "Image missing, default stock image of three skewers",
+};
+
 function RecipePageWrapper() {
   const { id } = useParams<{ id: string }>();
 
@@ -21,9 +30,9 @@ function RecipeStat({
   label: string;
 }) {
   return (
-    <div className="recipe-stat">
-      <p className="recipe-stat-value">{value}</p>
-      <p className="recipe-stat-label">{label}</p>
+    <div className="recipe-stat" role="group" aria-label={`${label}: ${value}`}>
+      <p className="recipe-stat-value" aria-hidden="true">{value}</p>
+      <p className="recipe-stat-label" aria-hidden="true">{label}</p>
     </div>
   );
 }
@@ -31,29 +40,27 @@ function RecipeStat({
 function RecipePage({ id }: { id: string }) {
   const { data, isLoading, isError, error } = useQuery(recipeQueryOptions(id));
 
-  if (!data) {
-    return <p>Recipe not found.</p>;
-  }
-
   return (
     <div>
       {isLoading ? (
         <p>Loading recipe...</p>
       ) : isError ? (
         <p>Error loading recipe: {String(error)}</p>
+      ) : !data ? (
+        <p>Recipe not found.</p>
       ) : (
         <div className="recipe-page">
-          <div className="recipe-header">
+          <div className="recipe-header section-wrapper">
+            <div className="image-container">
             {data.image ? (
-              <div className="image-container">
                 <img
                   src={data.image.URL}
-                  alt={data.image.alt ?? "data.title"}
+                  alt={data.image.alt ?? `Image of ${data.title}`}
                 />
-              </div>
             ) : (
-              <p>No image available</p>
+              <img {...FALLBACK_IMAGE} />
             )}
+              </div>
             <div className="recipe-info">
               <h1>{data.title}</h1>
               <p>{data.description}</p>
@@ -67,7 +74,7 @@ function RecipePage({ id }: { id: string }) {
               </div>
             </div>
           </div>
-          <div className="recipe-details">
+          <div className="recipe-details section-wrapper">
             <div className="ingredients">
               <h2>Ingredienser</h2>
               <ul>
