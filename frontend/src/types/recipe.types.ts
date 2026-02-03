@@ -12,7 +12,7 @@ const unitEnum = z.enum([
   "g",
   "hg",
   "kg",
-])
+]);
 const categoryEnum = z.enum([
   "Snabbt",
   "Enkelt",
@@ -27,7 +27,7 @@ const categoryEnum = z.enum([
   "Sallad",
   "Vegetariskt",
   "Veganskt",
-]); 
+]);
 
 const ingredientItem = z.object({
   amount: z.number().min(0.5).optional(),
@@ -54,6 +54,7 @@ export const recipeDataSchema = z.object({
 
 export const recipeSchema = recipeDataSchema.extend({
   _id: z.string(),
+  author: z.string(),
   createdAt: z.string(),
   updatedAt: z.string(),
 });
@@ -65,5 +66,5 @@ export type CategoryEnum = z.infer<typeof categoryEnum>;
 export type UnitEnum = z.infer<typeof unitEnum>;
 
 export type GetRecipesParams = {
-    category?: CategoryEnum;
+  category?: CategoryEnum;
 };

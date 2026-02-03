@@ -1,7 +1,7 @@
-import { Link } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 
 import { recipesQueryOptions } from "../queries/recipe.queries.ts";
+import RecipeCard from "../components/RecipeCard/RecipeCard.tsx";
 
 function HomePage() {
   const { data, isLoading, isError, error } = useQuery(recipesQueryOptions());
@@ -14,13 +14,11 @@ function HomePage() {
       ) : isError ? (
         <p>Error loading recipes: {String(error)}</p>
       ) : (
-        <ul>
+        <div className="recipe-grid">
           {data?.map((recipe) => (
-            <li key={recipe._id}>
-              <Link to={`/recipes/${recipe._id}`}>{recipe.title}</Link>
-            </li>
+            <RecipeCard key={recipe._id} recipe={recipe} />
           ))}
-        </ul>
+       </div>
       )}
     </div>
   );
